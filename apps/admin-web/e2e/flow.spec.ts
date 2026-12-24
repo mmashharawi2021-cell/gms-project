@@ -17,12 +17,13 @@ test("manager runs a full week in the Arabic RTL console; phone syncs through th
   await expect(page.getByText("اسم المستخدم أو كلمة المرور غير صحيحة")).toBeVisible();
   await page.getByLabel("كلمة المرور").fill("E2e-Manager-Pass1");
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
-  await expect(page.getByRole("heading", { name: "لوحة المتابعة" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "لوحة متابعة الطاقة والمولدات", level: 1 })).toBeVisible();
   // tokens are NOT readable by page JavaScript
   expect(await page.evaluate(() => document.cookie)).not.toContain("gms_");
 
   // --- generator + zone
-  await page.getByRole("link", { name: "المولدات والمناطق" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "المشتركون والشبكة" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "المولدات والمناطق" }).click();
   await page.getByRole("button", { name: "+ مولد" }).click();
   await page.locator(".modal").getByLabel("اسم المولد").fill("مولد الاختبار E2E");
   await page.getByRole("button", { name: "حفظ" }).click();
@@ -32,7 +33,8 @@ test("manager runs a full week in the Arabic RTL console; phone syncs through th
   await expect(page.getByRole("cell", { name: "حي الاختبار" })).toBeVisible();
 
   // --- employee, zone grant, phone enrollment code
-  await page.getByRole("link", { name: "الموظفون والحسابات" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "الإدارة والتقارير" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "الموظفون والحسابات" }).click();
   await page.getByRole("button", { name: "+ حساب جديد" }).click();
   await page.locator(".modal").getByLabel("الاسم الكامل").fill("موظف الاختبار");
   await page.locator(".modal").getByLabel("اسم المستخدم").fill("e2e-field");
@@ -49,7 +51,8 @@ test("manager runs a full week in the Arabic RTL console; phone syncs through th
   await page.getByRole("button", { name: "تم" }).click();
 
   // --- subscriber with meter + opening reading (3 decimals refused in the UI, never rounded)
-  await page.getByRole("link", { name: "المشتركون والعدادات" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "المشتركون والشبكة" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "المشتركون والعدادات" }).click();
   await page.getByRole("button", { name: "+ مشترك جديد" }).click();
   await page.locator(".modal").getByLabel("رقم الاشتراك").fill("E2E-1001");
   await page.locator(".modal").getByLabel("الاسم الكامل").fill("مشترك تجريبي");
@@ -64,7 +67,8 @@ test("manager runs a full week in the Arabic RTL console; phone syncs through th
   // --- cycle (today's week), open, provisional rate, extra task
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Gaza" }).format(new Date());
   const plus = (n: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Gaza" }).format(new Date(Date.now() + n * 86400000));
-  await page.getByRole("link", { name: "الدورات والأسعار" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "المالية والفوترة" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "الدورات والأسعار" }).click();
   await page.getByRole("button", { name: "+ دورة جديدة" }).click();
   await page.locator(".modal").getByLabel("اسم الدورة").fill("أسبوع E2E");
   await page.locator(".modal").getByLabel("من").fill(plus(-3));
@@ -76,7 +80,8 @@ test("manager runs a full week in the Arabic RTL console; phone syncs through th
   await page.locator(".modal").getByLabel("السعر ₪ لكل kWh").fill("14");
   await page.getByRole("button", { name: "حفظ" }).click();
   await expect(page.locator(".stat", { hasText: "السعر المبدئي" })).toContainText("14");
-  await page.getByRole("link", { name: "المهام والتكليفات" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "الميدان والقراءات" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "المهام والتكليفات" }).click();
   await page.getByRole("button", { name: "+ مهمة استثنائية" }).click();
   await page.locator(".modal").getByLabel("ابحث عن المشترك").fill("E2E");
   await page.getByRole("button", { name: /مشترك تجريبي — E2E-1001/ }).click();
@@ -108,7 +113,8 @@ test("manager runs a full week in the Arabic RTL console; phone syncs through th
   expect((await r.json()).record_status).toBe("pending_review");
 
   // --- manager reviews the photo and approves
-  await page.getByRole("link", { name: "مراجعة القراءات" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "الميدان والقراءات" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "مراجعة القراءات" }).click();
   await page.getByRole("link", { name: "مراجعة", exact: true }).first().click();
   await expect(page.locator(".reading-big").first()).toHaveText("101.43");
   const img = page.locator(".photo-grid img").first();
@@ -120,7 +126,8 @@ test("manager runs a full week in the Arabic RTL console; phone syncs through th
   await expect(page.locator(".page-header .badge")).toHaveText("معتمدة");
 
   // --- close the week with the final rate: 1.43 kWh x 15 = 21.45 -> request 21, carry 0.45
-  await page.getByRole("link", { name: "الدورات والأسعار" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "المالية والفوترة" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "الدورات والأسعار" }).click();
   await page.getByRole("link", { name: "أسبوع E2E" }).click();
   await expect(page.getByText("لا توجد عوائق للإغلاق")).toBeVisible();
   await page.getByRole("button", { name: "تثبيت السعر النهائي وإغلاق" }).click();
@@ -128,7 +135,8 @@ test("manager runs a full week in the Arabic RTL console; phone syncs through th
   await page.locator(".modal").getByLabel("راجعت القراءات وأؤكد الإغلاق النهائي").check();
   await page.getByRole("button", { name: "تثبيت وإغلاق" }).click();
   await expect(page.locator(".page-header .badge")).toHaveText("مغلقة");
-  await page.getByRole("link", { name: "الكشوف الأسبوعية" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "المالية والفوترة" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "الكشوف الأسبوعية" }).click();
   const st = page.getByRole("row", { name: /مشترك تجريبي/ });
   await expect(st).toContainText("21.45 ₪");
   await expect(st).toContainText("21.00 ₪");
@@ -138,7 +146,8 @@ test("manager runs a full week in the Arabic RTL console; phone syncs through th
   expect((await (await dl).path())).toBeTruthy();
 
   // --- partial payment by the manager, then reversal kept as a counter entry
-  await page.getByRole("link", { name: "المدفوعات" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "المالية والفوترة" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "المدفوعات" }).click();
   await page.getByLabel("ابحث عن المشترك (الاسم أو رقم الاشتراك)").fill("E2E");
   await page.getByRole("button", { name: /مشترك تجريبي — E2E-1001/ }).click();
   await page.locator(".modal").getByLabel("المبلغ المقبوض فعليًا ₪").fill("10");
@@ -149,7 +158,8 @@ test("manager runs a full week in the Arabic RTL console; phone syncs through th
   await page.locator(".modal").getByLabel("السبب").fill("اختبار الإلغاء");
   await page.getByRole("button", { name: "تأكيد" }).click();
   await expect(page.getByRole("row", { name: /مشترك تجريبي/ })).toContainText("ملغاة");
-  await page.getByRole("link", { name: "المشتركون والعدادات" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "المشتركون والشبكة" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "المشتركون والعدادات" }).click();
   await page.getByRole("link", { name: "E2E-1001" }).click();
   await page.getByRole("button", { name: "دفتر الحساب" }).click();
   await expect(page.locator("table tbody tr")).toHaveCount(3);
