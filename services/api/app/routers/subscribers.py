@@ -144,7 +144,7 @@ def create_subscriber(body: SubscriberIn, db: Database = Depends(get_db), m: Pri
         z = c.execute("SELECT generator_id, is_active FROM gms.zones WHERE id=%s", (body.zone_id,)).fetchone()
         if not z or not z["is_active"]:
             raise AppError(422, "invalid_zone", "المنطقة غير موجودة أو غير فعالة")
-        
+
         sub_no = body.subscription_no.strip() if body.subscription_no and body.subscription_no.strip() else None
         if not sub_no:
             c.execute("LOCK TABLE gms.subscribers IN SHARE ROW EXCLUSIVE MODE")
