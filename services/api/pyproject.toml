@@ -34,3 +34,7 @@ target-version = "py312"
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP"]
+ignore = ["E501", "UP017", "UP035", "B008"]

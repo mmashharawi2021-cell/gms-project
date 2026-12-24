@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gms-ruff
+        name: GMS API Ruff
+        language: python
+        additional_dependencies: [ruff==0.17.5]
+        entry: ruff check --config services/api/pyproject.toml
+        files: ^services/api/app/.*\.py$
