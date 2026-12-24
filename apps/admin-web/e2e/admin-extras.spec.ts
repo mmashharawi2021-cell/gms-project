@@ -9,17 +9,19 @@ test("identity settings, Excel column mapping and receipt PDF", async ({ page })
   await page.getByLabel("اسم المستخدم").fill("e2e-manager");
   await page.getByLabel("كلمة المرور").fill("E2e-Manager-Pass1");
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
-  await expect(page.getByRole("heading", { name: "لوحة المتابعة" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "لوحة متابعة الطاقة والمولدات", level: 1 })).toBeVisible();
 
   // business identity
-  await page.getByRole("link", { name: "الإعدادات" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "الإدارة والتقارير" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "إعدادات النظام" }).click();
   const nameCard = page.locator(".card", { hasText: "اسم الجهة" });
   await nameCard.locator("input").fill("مولدات الاختبار");
   await nameCard.getByRole("button", { name: "حفظ" }).click();
   await expect(page.getByText("تم الحفظ").first()).toBeVisible();
 
   // generator + zone used by the file
-  await page.getByRole("link", { name: "المولدات والمناطق" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "المشتركون والشبكة" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "المولدات والمناطق" }).click();
   await page.getByRole("button", { name: "+ مولد" }).click();
   await page.locator(".modal").getByLabel("اسم المولد").fill("مولد الاستيراد");
   await page.locator(".modal").getByRole("button", { name: "حفظ" }).click();
@@ -28,7 +30,8 @@ test("identity settings, Excel column mapping and receipt PDF", async ({ page })
   await page.locator(".modal").getByRole("button", { name: "حفظ" }).click();
 
   // import with on-screen mapping
-  await page.getByRole("link", { name: "استيراد Excel" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "الإدارة والتقارير" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "استيراد Excel" }).click();
   await page.locator('input[type="file"]').setInputFiles(FIXTURE);
   const row = (title: string) => page.getByRole("row", { name: new RegExp(title) });
   await expect(row("رقم الاشتراك").locator("select")).toHaveValue("الرقم");          // suggested automatically
@@ -45,7 +48,8 @@ test("identity settings, Excel column mapping and receipt PDF", async ({ page })
   await expect(page.getByText("أُنشئ 1 مشترك")).toBeVisible();
 
   // payment + receipt PDF
-  await page.getByRole("link", { name: "المدفوعات" }).click();
+  await page.locator(".main-nav").getByRole("link", { name: "المالية والفوترة" }).click();
+  await page.locator(".subnav-bar").getByRole("link", { name: "المدفوعات" }).click();
   await page.getByLabel("ابحث عن المشترك (الاسم أو رقم الاشتراك)").fill("E2E-X1");
   await page.getByRole("button", { name: /مستورد أول/ }).click();
   await page.locator(".modal").getByLabel("المبلغ المقبوض فعليًا ₪").fill("12.50");

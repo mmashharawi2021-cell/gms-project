@@ -28,6 +28,7 @@ export default function Users() {
                   <Button variant="ghost" onClick={() => setDialog({ kind: "grant", user: x })}>+ منطقة</Button></> : "—"}</td>
                 <td>{x.active_device ? <>{x.active_device.label}<div className="muted">آخر ظهور {dt(x.active_device.last_seen_at)}</div></> : x.role === "employee" ? <Badge tone="warn">لا يوجد</Badge> : "—"}</td>
                 <td className="row gap">
+                  {x.role === "employee" && x.is_active && <Button variant="ghost" onClick={() => act.run(() => api(`users/${x.id}/enrollment-codes`, { method: "POST" })).then((r: any) => r && setSecret({ title: `رمز تفعيل هاتف ${x.full_name}`, value: r.code, note: `صالح لمرة واحدة حتى ${dt(r.expires_at)}. تفعيل هاتف جديد يوقف الهاتف السابق.` }))}>رمز تفعيل هاتف</Button>}
                   <Button variant="primary" onClick={() => setDialog({ kind: "edit", user: x })}>تعديل الحساب</Button>
                 </td>
               </tr>
@@ -35,7 +36,7 @@ export default function Users() {
           </table></div>
         )}
       </Card>
-      {dialog?.kind === "new" && <NewUser onClose={() => setDialog(null)} onDone={() => { setDialog(null); reload(); }} />}
+      {dialog?.kind === "new" && <NewUser onClose={() => setDialog(null)} onDone={(r: any) => { setDialog(null); reload(); if (r.temporary_password) setSecret({ title: "كلمة مرور مؤقتة", value: r.temporary_password, note: "تظهر مرة واحدة فقط ويجب تغييرها عند أول دخول." }); }} />}
       {dialog?.kind === "edit" && <EditUser user={dialog.user} onClose={() => setDialog(null)} onDone={() => { setDialog(null); reload(); }} />}
       {dialog?.kind === "grant" && <GrantDialog user={dialog.user} zones={zones} onClose={() => setDialog(null)} onDone={() => { setDialog(null); reload(); }} />}
       <Modal open={!!secret} onClose={() => setSecret(null)} title={secret?.title ?? ""} footer={<Button onClick={() => setSecret(null)}>تم</Button>}>
@@ -50,11 +51,11 @@ function NewUser({ onClose, onDone }: any) {
   const [f, setF] = useState({ username: "", full_name: "", password: "", role: "employee" });
   const { busy, error, run } = useAction();
   return (
-    <Modal open onClose={onClose} title="حساب جديد" footer={<><Button variant="primary" busy={busy} onClick={async () => { const r = await run(() => api("users", { body: f })); if (r) onDone(r); }}>إنشاء</Button><Button onClick={onClose}>إلغاء</Button></>}>
+    <Modal open onClose={onClose} title="حساب جديد" footer={<><Button variant="primary" busy={busy} onClick={async () => { const r = await run(() => api("users", { body: { ...f, password: f.password.trim() || undefined } })); if (r) onDone(r); }}>إنشاء</Button><Button onClick={onClose}>إلغاء</Button></>}>
       <div className="stack">
         <Field label="الاسم الكامل" required><input value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} placeholder="مثال: أحمد محمد" /></Field>
         <Field label="اسم المستخدم" required hint="أحرف لاتينية وأرقام (مثل: ahmed)"><input dir="ltr" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} placeholder="username" /></Field>
-        <Field label="كلمة المرور الدائمة" required hint="كلمة مرور مباشرة للحساب (8 خانات على الأقل وتجمع بين أحرف وأرقام)"><input type="password" dir="ltr" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder="••••••••" /></Field>
+        <Field label="كلمة المرور الدائمة" hint="اتركها فارغة لتوليد كلمة مرور مؤقتة. كلمة مرور مباشرة للحساب (8 خانات على الأقل وتجمع بين أحرف وأرقام)"><input type="password" dir="ltr" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder="••••••••" /></Field>
         <Field label="الدور"><select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><option value="employee">موظف ميداني (تطبيق Android)</option><option value="manager">مدير (لوحة الويب)</option></select></Field>
         <ErrorBox error={error} />
       </div>

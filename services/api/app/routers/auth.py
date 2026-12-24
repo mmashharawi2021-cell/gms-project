@@ -101,8 +101,8 @@ def login(body: LoginIn, request: Request, db: Database = Depends(get_db)):
         if u["role"] != "manager":
             raise AppError(403, "web_managers_only", "لوحة الويب مخصصة للمدير؛ استخدم تطبيق الموظف")
     else:
-        if u["role"] not in ("employee", "manager"):
-            raise AppError(403, "mobile_employees_only", "تطبيق الهاتف مخصص للموظفين الميدانيين والإدارة")
+        if u["role"] != "employee":
+            raise AppError(403, "mobile_employees_only", "تطبيق الهاتف مخصص للموظفين الميدانيين")
         if not body.install_id:
             raise AppError(422, "install_id_required", "معرّف تثبيت التطبيق مطلوب")
         if body.enrollment_code:
@@ -113,10 +113,11 @@ def login(body: LoginIn, request: Request, db: Database = Depends(get_db)):
             row = db.one(None, "SELECT id FROM gms.mobile_devices WHERE employee_id=%s AND install_id=%s AND is_active",
                          (u["id"], body.install_id))
             if not row:
-                device_id = db.scalar(None, "SELECT gms.auto_enroll_device(%s,%s,%s)",
-                                      (u["id"], body.install_id, (body.device_label or "Android").strip()[:100]))
-            else:
-                device_id = row["id"]
+                with db.tx() as c:
+                    c.execute("INSERT INTO gms.sync_rejections(user_id, reason, detail) VALUES (%s,'device_not_enrolled',%s::jsonb)",
+                              (u["id"], _json({"ip": _client_ip(request)})))
+                raise AppError(403, "device_not_enrolled", "هذا الهاتف غير مفعّل؛ أدخل رمز التفعيل الذي يصدره المدير")
+            device_id = row["id"]
     tokens = issue_tokens(request, u, device_id, body.client)
     _audit(db, u["id"], "LOGIN_OK", u["id"], {"ip": _client_ip(request), "client": body.client, "device_id": device_id})
     return ok({**tokens, "user": _user_view(u, device_id)})

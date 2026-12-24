@@ -15,6 +15,17 @@ class _SetupState extends State<SetupScreen> {
   late final _url = TextEditingController(text: widget.app.serverUrl ?? AppState.defaultServer);
   final _user = TextEditingController();
   final _pw = TextEditingController();
+  final _enrollment = TextEditingController();
+
+  @override
+  void dispose() {
+    _url.dispose();
+    _user.dispose();
+    _pw.dispose();
+    _enrollment.dispose();
+    super.dispose();
+  }
+
   bool _obscure = true;
   bool _busy = false;
   String? _error;
@@ -32,7 +43,7 @@ class _SetupState extends State<SetupScreen> {
     });
     try {
       final targetUrl = _url.text.trim().isNotEmpty ? _url.text.trim() : AppState.defaultServer;
-      await widget.app.login(targetUrl, username, password, null);
+      await widget.app.login(targetUrl, username, password, _enrollment.text);
     } on ApiException catch (e) {
       _error = e.message;
     } on NetworkException {
@@ -221,6 +232,20 @@ class _SetupState extends State<SetupScreen> {
                             ),
                           ),
 
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _enrollment,
+                            obscureText: true,
+                            enableSuggestions: false,
+                            autocorrect: false,
+                            textDirection: TextDirection.ltr,
+                            style: const TextStyle(color: Colors.white),
+                            decoration: const InputDecoration(
+                              labelText: 'رمز التفعيل للهاتف الجديد فقط',
+                              labelStyle: TextStyle(color: Color(0xFF94A3B8)),
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
                           if (_error != null)
                             Container(
                               margin: const EdgeInsets.only(top: 16),
